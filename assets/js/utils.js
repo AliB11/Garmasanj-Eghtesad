@@ -15,6 +15,7 @@
     return String(s == null ? '' : s)
       .replace(/[۰-۹]/g, function (d) { return String(FA.indexOf(d)); })
       .replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); })
+      .replace(/[٫]/g, '.')      // ممیز فارسی → نقطه (وگرنه «۱۲٫۵» می‌شد ۱۲۵)
       .replace(/[−–—]/g, '-')
       .replace(/[^\d.\-]/g, '');
   };
@@ -52,6 +53,7 @@
     var s = String(x).replace(/<[^>]*>/g, '');
     s = s.replace(/[۰-۹]/g, function (d) { return String(FA.indexOf(d)); });
     s = s.replace(/[٠-٩]/g, function (d) { return String(AR.indexOf(d)); });
+    s = s.replace(/[٫]/g, '.');
     s = s.replace(/[−–—]/g, '-');
     var v = parseFloat(s.replace(/[٬،,\s]/g, ''));
     return isFinite(v) ? v : null;

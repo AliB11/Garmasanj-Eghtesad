@@ -58,8 +58,8 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 /* لنگرها زیر تیکر+هدر چسبان پنهان نشوند */
-.sec,#verdict,#markets,#hotmoney,#sim,#mix,#radar,#health{scroll-margin-top:112px}
-@media (max-width:640px){.sec,#verdict,#markets,#hotmoney,#sim,#mix,#radar,#health{scroll-margin-top:96px}}
+.sec,#verdict,#markets,#hotmoney,#sim,#mix,#pocket,#radar,#health{scroll-margin-top:112px}
+@media (max-width:640px){.sec,#verdict,#markets,#hotmoney,#sim,#mix,#pocket,#radar,#health{scroll-margin-top:96px}}
 body{
   margin:0; font-family:var(--font); color:var(--txt);
   background:
@@ -292,6 +292,13 @@ label{display:block;font-size:.85rem;color:var(--mut);margin:14px 0 6px;font-wei
 .qcard{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
   border-radius:var(--rad);padding:16px;transition:border-color .25s,transform .2s,box-shadow .25s;position:relative;cursor:pointer}
 .qcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.qcard:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+/* دکمه‌ی شفافِ «بازکردن جزئیات»: کل کارت را می‌پوشاند تا کلیک ماوس و کیبورد
+   (Enter/Space) یک مسیر داشته باشند، بدونِ button تو‌در‌تو در role=button. */
+.qc-open{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;padding:0;
+  cursor:pointer;border-radius:inherit;z-index:1;font:inherit;color:inherit}
+.qc-open:focus-visible{outline:none}
+.qc-pin,.qc-badge{position:relative;z-index:2}
 .qcard:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--sh)}
 .qcard.flash{animation:flash 1.6s}
 @keyframes flash{0%,60%{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,163,61,.25)}100%{border-color:var(--line)}}
@@ -444,6 +451,41 @@ output{color:var(--gold2);font-weight:800}
 .risk-track{flex:1;max-width:180px;height:8px;border-radius:5px;background:var(--track);overflow:hidden}
 .risk-track i{display:block;height:100%;background:linear-gradient(to left,var(--gold2),var(--hot));border-radius:5px;transition:width .5s}
 .v-conf .risk-track{max-width:none;margin-top:6px}
+
+/* ---------------- جیب من ---------------- */
+.pocket-grid{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start}
+.pk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pk-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.pk-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pk-stat small{display:block;font-size:.7rem;color:var(--dim)}
+.pk-stat b{display:block;font-size:1.02rem;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums}
+.pk-stat span{font-size:.68rem;color:var(--dim);line-height:1.7;display:block}
+.pk-stat.up b{color:var(--up)}
+.pk-stat.down b{color:var(--down)}
+.pk-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:11px 14px;margin-bottom:9px;transition:border-color .2s,opacity .2s}
+.pk-row:hover{border-color:var(--line2)}
+.pk-row.wait{opacity:.72;border-style:dashed}
+.pk-ic{width:34px;height:34px;border-radius:10px;background:var(--gold-dim);color:var(--gold2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pk-main{flex:1;min-width:0}
+.pk-main b{display:block;font-size:.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-main b small{font-size:.7rem;color:var(--dim);font-weight:400}
+.pk-bar{height:6px;border-radius:4px;background:var(--track);overflow:hidden;margin:5px 0 3px;max-width:260px}
+.pk-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(to left,var(--gold2),var(--gold));transition:width .5s}
+.pk-src{font-size:.67rem;color:var(--dim)}
+.pk-val{text-align:left;min-width:96px}
+.pk-val b{display:block;font-size:.86rem;font-variant-numeric:tabular-nums}
+.pk-val small{font-size:.66rem;color:var(--dim)}
+.pk-pnl{text-align:left;min-width:102px}
+.pk-pnl b{display:block;font-size:.86rem;font-variant-numeric:tabular-nums;color:var(--mut)}
+.pk-pnl small{font-size:.66rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.pk-pnl.up b,.pk-pnl.up small{color:var(--up)}
+.pk-pnl.down b,.pk-pnl.down small{color:var(--down)}
+.pk-x{background:transparent;border:none;color:var(--dim);cursor:pointer;padding:6px;border-radius:8px;flex-shrink:0}
+.pk-x:hover{color:var(--down);background:rgba(255,107,94,.08)}
+.pk-empty{border:1px dashed var(--line2);border-radius:12px;padding:30px;text-align:center;color:var(--dim);line-height:2}
+.pk-note{margin-top:12px}
 
 /* ---------------- رادار ---------------- */
 .radar-grid{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start}
@@ -639,7 +681,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;font-family:inherit;fo
   .hero-grid{grid-template-columns:1fr}
   .verdict{grid-template-columns:1fr}
   .v-side{border-left:none;padding-left:0;border-bottom:1px solid var(--line);padding-bottom:18px}
-  .hot-grid,.sim-grid,.mix-grid,.radar-grid{grid-template-columns:1fr}
+  .hot-grid,.sim-grid,.mix-grid,.pocket-grid,.radar-grid{grid-template-columns:1fr}
   .foot-grid{grid-template-columns:1fr}
 }
 @media (max-width:640px){
@@ -661,6 +703,11 @@ kbd{display:inline-block;min-width:26px;text-align:center;font-family:inherit;fo
   .pulse-row{grid-template-columns:1fr}
   .asset-grid{grid-template-columns:1fr}
   .ticker .tk-label .tk-label-txt{display:none}
+  .pk-row{flex-wrap:wrap;gap:8px}
+  .pk-main{flex:1 1 100%}
+  .pk-val,.pk-pnl{flex:1;text-align:right}
+  .pk-val small,.pk-pnl small{text-align:right}
+  .pk-x{margin-right:auto}
 }
 /* ================= بورس پرو — ترمینال حرفه‌ای ================= */
 .bourse-pro{

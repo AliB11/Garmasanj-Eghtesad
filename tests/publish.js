@@ -286,8 +286,15 @@ t('parseBourseTrader: بدون ردیفِ صف، کلیدِ queue ساخته ن�
   assert.ok(!r.queue, JSON.stringify(r.queue));
 });
 
+/* زمانِ ثابت و وسطِ روزِ تهران برای تست‌های «جلسه».
+   چرا ثابت؟ چون سریِ درون‌جلسه‌ای به «روزِ تهران» برش می‌خورد؛ اگر تست با
+   Date.now() اجرا شود و ساعتِ تهران بین ۰۰:۰۰ تا ۰۶:۴۰ باشد، بخشی از نقاطِ
+   نمونه به دیروز می‌افتند و تست به‌طور تصادفی (فقط شبانه) شکست می‌خورد.
+   ۲۰۲۶-۰۹-۲۱ ۰۹:۰۰ UTC = ۱۲:۳۰ به وقت تهران. */
+const SESSION_NOW = Date.parse('2026-09-21T09:00:00Z');
+
 t('flowSeries: نقاطِ همان جلسه نگه داشته می‌شوند و مرتب می‌مانند', () => {
-  const now = Date.now();
+  const now = SESSION_NOW;
   const a = P.flowSeries([], now - 3 * 3600e3, 1e12);
   const b = P.flowSeries(a, now - 2 * 3600e3, -2e12);
   const c = P.flowSeries(b, now, -3.5e12);
@@ -297,22 +304,23 @@ t('flowSeries: نقاطِ همان جلسه نگه داشته می‌شوند و
 });
 
 t('flowSeries: ادغامِ زیرِ ۵ دقیقه، حذفِ نقطه‌یِ عقب‌گرد، سقفِ ۲۴', () => {
-  const now = Date.now();
+  const now = SESSION_NOW;
   const base = P.flowSeries([], now - 3600e3, 1e12);
   // کمتر از ۵ دقیقه: آخرین نقطه به‌روزرسانی می‌شود نه اینکه نقطه‌ای اضافه شود
   const merged = P.flowSeries(base, now - 3600e3 + 60000, 1.4e12);
   assert.strictEqual(merged.length, 1);
   assert.strictEqual(merged[0][1], 1.4e12);
-  // نقطه‌ی عقب‌گرد نادیده گرفته می‌شود
+  // نقطه‌ی عقب‌گرد (نسبت به سریِ قبلی) نادیده گرفته می‌شود
   const back = P.flowSeries(base, now - 7200e3, 9e12);
   assert.strictEqual(back.length, 1, 'زمان باید رو‌به‌جلو باشد');
+  assert.strictEqual(back[0][1], 1e12, 'مقدارِ آخرِ معتبر حفظ می‌شود');
   // سقفِ تعداد
   const many = Array.from({ length: 40 }, (_, i) => [now - (40 - i) * 600000, i * 1e12]);
   assert.strictEqual(P.flowSeries(many, now, 1e12).length, 24);
 });
 
 t('flowSeries: جلسه‌ی دیگر = سریِ تازه (عددِ دیروز لباسِ امروز نمی‌پوشد)', () => {
-  const now = Date.now();
+  const now = SESSION_NOW;
   const today = P.flowSeries([], now, 1e12);
   const tomorrow = P.flowSeries(today, now + 26 * 3600e3, 7e12);
   assert.strictEqual(tomorrow.length, 1, 'فقط نقطه‌ی جلسه‌ی جدید می‌ماند');

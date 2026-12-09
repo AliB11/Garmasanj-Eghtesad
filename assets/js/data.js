@@ -184,6 +184,11 @@
   }
   var MIRROR_STAGGER = 350;
   function fetchTGJU() {
+    /* فقط پاسخِ اولِ موفق «برنده» است. پیش‌تر هر آینه‌ای که (حتی دیرتر از برنده)
+       جواب می‌داد، همان لحظه خودش را به‌عنوانِ «اولین انتخابِ دورِ بعد» ذخیره
+       می‌کرد؛ یعنی یک آینه‌ی کند می‌توانست جای برنده را بگیرد و دورِ بعد
+       ترافیک به مسیرِ کندتر برود. حالا یک‌بار و فقط برای برنده ذخیره می‌شود. */
+    var winner = null;
     var jobs = orderedMirrors().map(function (host, idx) {
       return function () {
         var url = host.replace(/\/$/, '') + '/ajax.json';
@@ -196,8 +201,8 @@
             return null;
           }
           if (r.via === 'proxy') netlog(true, host.replace('https://', '') + ' ⟂پراکسی', r.ms);
-          U.store.set(LS_MIRROR, host);
-          return { current: r.j.current, via: host.replace('https://', '') + (r.via === 'proxy' ? ' ⟂' : ''), ms: r.ms };
+          if (!winner) { winner = host; U.store.set(LS_MIRROR, host); }
+          return { current: r.j.current, via: host.replace('https://', '') + (r.via === 'proxy' ? ' ⟂' : ''), ms: r.ms, host: host };
         }).catch(function () { return null; });
       };
     });

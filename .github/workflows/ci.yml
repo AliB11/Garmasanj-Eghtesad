@@ -26,14 +26,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: نصب jsdom (بیرون از ریپو)
-        run: |
-          mkdir -p /tmp/smoke && cd /tmp/smoke
-          npm init -y >/dev/null
-          npm i jsdom@24 --no-audit --no-fund >/dev/null
+      - name: نصب وابستگی‌های تست (jsdom — قفل‌شده در package-lock)
+        run: npm ci --no-audit --no-fund
 
       - name: اجرای همه‌ی تست‌ها
-        env:
-          NODE_PATH: /tmp/smoke/node_modules
         run: bash tests/run.sh

@@ -25,7 +25,7 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#markets">پرش به بازارها</a>
+<a class="skip" href="#main">پرش به محتوا</a>
 
 <!-- مجموعه آیکون‌ها -->
 <svg class="svg-defs" aria-hidden="true">
@@ -74,6 +74,7 @@
       <a href="#hotmoney">پول داغ</a>
       <a href="#sim">شبیه‌ساز</a>
       <a href="#mix">ترکیب‌ساز</a>
+      <a href="#pocket">جیب من</a>
       <a href="#radar">رادار قیمت</a>
       <a href="#health">سلامت داده</a>
     </nav>
@@ -84,7 +85,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 <!-- هیرو -->
 <section class="hero">
   <div class="wrap hero-grid">
@@ -391,11 +392,46 @@
   </div>
 </section>
 
-<!-- ۰۶: رادار -->
+<!-- ۰۶: جیب من -->
+<section id="pocket" class="sec alt">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="eyebrow"><span class="en">۰۶</span><span class="el"></span><span>جیب من</span></div>
+      <h2>دارایی‌ات را <span>زنده</span> ببین</h2>
+      <p class="sec-sub">مقدار و قیمتِ خریدِ هر دارایی را وارد کن؛ ارزش امروز، سود/زیانِ اسمی و سودِ تعدیل‌شده با تورم همان لحظه با کوت‌های زنده حساب می‌شود. این دفتر فقط در همین مرورگر ذخیره می‌شود و هیچ‌جا فرستاده نمی‌شود.</p>
+    </div>
+    <div class="pocket-grid">
+      <div class="panel rv">
+        <label for="pkAsset">دارایی</label>
+        <select class="field" id="pkAsset"></select>
+        <label for="pkQty">مقدار — تعداد، گرم یا واحد</label>
+        <input class="field" id="pkQty" type="text" inputmode="decimal" placeholder="مثلاً ۲٫۵ یا ۱۰" autocomplete="off">
+        <label for="pkBuy">قیمت خرید هر واحد (تومان)</label>
+        <input class="field" id="pkBuy" type="text" inputmode="numeric" placeholder="خالی = قیمت لحظه‌ی ثبت" autocomplete="off">
+        <div class="set-row">
+          <button class="btn btn-ghost sm" id="pkNow" type="button">قیمت لحظه‌ای</button>
+          <button class="btn btn-primary sm" id="pkAdd" type="button">افزودن به جیب</button>
+        </div>
+        <div class="pk-actions">
+          <button class="btn btn-ghost sm" id="pkCopy" type="button"><svg class="ic s14"><use href="#i-share"/></svg>کپی خلاصه</button>
+          <button class="btn btn-ghost sm" id="pkClear" type="button">پاک‌کردن همه</button>
+        </div>
+        <p class="m-hint" id="pkHint">قیمت خرید را خالی بگذاری، قیمتِ لحظه‌ی ثبت به‌عنوان بهای تمام‌شده استفاده می‌شود. «سود واقعی» با تورم مرجع (۴۲٪ سالانه) تعدیل می‌شود؛ عددی تقریبی و آموزشی است.</p>
+      </div>
+      <div class="rv" data-d="2">
+        <div class="pk-summary" id="pkSummary" aria-live="polite"></div>
+        <div id="pkList"></div>
+        <p class="micro pk-note">ارزش‌ها با همان کوت‌های زنده‌ی بالای صفحه به‌روز می‌شوند؛ ردیفی که کوتِ معتبر ندارد در جمع‌ها حساب نمی‌شود و صادقانه برچسب می‌خورد. این بخش دفترچه‌ی شخصی است، نه سیگنال خرید یا فروش.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ۰۷: رادار -->
 <section id="radar" class="sec alt">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="eyebrow"><span class="en">۰۶</span><span class="el"></span><span>رادار قیمت</span></div>
+      <div class="eyebrow"><span class="en">۰۷</span><span class="el"></span><span>رادار قیمت</span></div>
       <h2>خواب راحت، رادار بیدار</h2>
       <p class="sec-sub">برای هر دارایی قیمت هدف تعیین کن؛ رادار کوت‌های زنده را پایش می‌کند و به‌محض عبور از هدف، خبرت می‌کند. رادارهایت ذخیره می‌مانند و بعد از بستن صفحه هم برمی‌گردند.</p>
     </div>
@@ -429,11 +465,11 @@
   </div>
 </section>
 
-<!-- ۰۷: سلامت داده -->
+<!-- ۰۸: سلامت داده -->
 <section id="health" class="sec">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="eyebrow"><span class="en">۰۷</span><span class="el"></span><span>شفافیت داده</span></div>
+      <div class="eyebrow"><span class="en">۰۸</span><span class="el"></span><span>شفافیت داده</span></div>
       <h2>هر عدد، <span>شناسنامه</span> دارد</h2>
       <p class="sec-sub">وضعیت لحظه‌ای هر مسیر، تأخیر پاسخ و آخرین موفقیت — بدون پنهان‌کاری. اگر مسیری قطع شد، مسیرهای پشتیبان ادامه می‌دهند و تو دقیقاً می‌بینی چه اتفاقی افتاده.</p>
     </div>
@@ -470,6 +506,7 @@
         <a href="#hotmoney">رد پول داغ</a>
         <a href="#sim">شبیه‌ساز سرنوشت پول</a>
         <a href="#mix">ترکیب‌ساز پرتفوی</a>
+        <a href="#pocket">جیب من</a>
         <a href="#radar">رادار قیمت</a>
         <a href="#health">سلامت داده</a>
       </div>
@@ -591,6 +628,7 @@
 <script src="assets/js/charts.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/features.js"></script>
+<script src="assets/js/pocket.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

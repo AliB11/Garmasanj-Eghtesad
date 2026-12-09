@@ -22,6 +22,7 @@
     GS.features.renderHealth();
     GS.features.renderSim();
     GS.features.checkRadars();
+    if (GS.pocket) GS.pocket.render();
     try { GS.ui.renderTkStatus(); } catch (e) {}
   }
 
@@ -58,6 +59,7 @@
     GS.features.initRadar();
     GS.features.renderHotmoney();
     GS.features.renderHealth();
+    if (GS.pocket) GS.pocket.init();
 
     bindSettings();
     bindBourseRefresh();

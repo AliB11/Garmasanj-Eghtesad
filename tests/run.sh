@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # گرماسنج — اجرای همه‌ی تست‌ها (محلی و CI)
-#   پیش‌نیاز: jsdom در NODE_PATH (پیش‌فرض: /tmp/smoke/node_modules)
-#   اجرا:     bash tests/run.sh
+#   پیش‌نیاز: jsdom — با `npm install` در همین پوشه (یا در NODE_PATH)
+#   اجرا:     bash tests/run.sh   /   npm test
 set -u
 cd "$(dirname "$0")/.."
-export NODE_PATH="${NODE_PATH:-/tmp/smoke/node_modules}"
+# اول node_modules محلیِ پروژه (package.json)، بعد مسیرِ دلخواهِ NODE_PATH
+if [ -d "$PWD/node_modules/jsdom" ]; then
+  export NODE_PATH="$PWD/node_modules${NODE_PATH:+:$NODE_PATH}"
+else
+  export NODE_PATH="${NODE_PATH:-/tmp/smoke/node_modules}"
+fi
 
 fail=0
 step() { echo; echo "── $1"; }
@@ -20,7 +25,7 @@ node tests/publish.js || fail=1
 if [ ! -d "$NODE_PATH/jsdom" ]; then
   echo
   echo "!! jsdom پیدا نشد در $NODE_PATH — تست‌های مرورگری رد شدند."
-  echo "   نصب: mkdir -p /tmp/smoke && cd /tmp/smoke && npm init -y && npm i jsdom"
+  echo "   نصب: npm install   (مطابق package.json همین پروژه)"
   exit 1
 fi
 
@@ -50,6 +55,10 @@ node tests/bourse.js | tail -n 3 || fail=1
 
 step "gen6.js (کارنامه‌ی حکم، جایگاه در بازه، برون‌بری CSV، دکمه‌ی اعلان)"
 node tests/gen6.js | tail -n 3 || fail=1
+[ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
+
+step "pocket.js (جیب من: ارزش‌گذاری، سود واقعی، ماندگاری، حذف)"
+node tests/pocket.js | tail -n 3 || fail=1
 [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
 
 echo

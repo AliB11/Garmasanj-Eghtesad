@@ -942,15 +942,21 @@
       var q = D().quote(sym);
       return !!(q && q.p > 0 && !q.stale);
     }
-    // ۱) نبض بازار
-    if (m.score >= 50) { score += 3; reasons.push('نبض بازار ' + sg(m.score) + f1(m.score) + ' — طوفانی و پرشتاب.'); }
+    // ۱) نبض بازار — با صفرِ داراییِ متحرک هیچ سیگنالی وجود ندارد؛
+    // پیش‌تر نبضِ «۰» در شاخه‌ی «آرام» می‌افتاد و حکم، دلیلِ ساختگی نشان می‌داد.
+    if (!m.n) {
+      reasons.push('هنوز هیچ داراییِ متحرکی ثبت نشده؛ این حکم موقت است و به آن اتکا نکن.');
+    } else if (m.score >= 50) { score += 3; reasons.push('نبض بازار ' + sg(m.score) + f1(m.score) + ' — طوفانی و پرشتاب.'); }
     else if (m.score >= 20) { score += 2; reasons.push('نبض بازار ' + sg(m.score) + f1(m.score) + ' — داغ و همراه.'); }
     else if (m.score >= 5) { score += 1; reasons.push('نبض بازار ' + sg(m.score) + f1(m.score) + ' — مثبت ولی محتاط.'); }
     else if (m.score > -5) { reasons.push('نبض بازار آرام است — بازار تصمیم نگرفته.'); }
     else if (m.score > -20) { score -= 1; reasons.push('نبض بازار ' + sg(m.score) + f1(m.score) + ' — منفی و کم‌رمق.'); }
     else { score -= 3; reasons.push('نبض بازار ' + sg(m.score) + f1(m.score) + ' — سرد؛ حفظ سرمایه اولویت است.'); }
-    // ۲) پهنا — فقط میان دارایی‌های متحرک؛ بازار بسته/بی‌تغییر جریمه نمی‌شود
-    if (m.n && m.quiet) {
+    // ۲) پهنا — فقط میان دارایی‌های متحرک؛ بازار بسته/بی‌تغییر جریمه نمی‌شود.
+    // بدونِ هیچ متحرکی، پهنا معنا ندارد؛ پیش‌تر ۵۰٪ پیش‌فرض یک امتیاز مثبت می‌داد.
+    if (!m.n) {
+      reasons.push('پهنا و میانگین تغییر تا رسیدن اولین کوت‌های زنده محاسبه نمی‌شوند.');
+    } else if (m.quiet) {
       reasons.push(U.fa(m.flat) + '٪ دارایی‌ها بی‌تغییرند' + (!ses.open ? ' — بازار تهران بسته است' : '') + '؛ پهنا فقط از ' + U.fa(Math.round(m.part * 100)) + '٪ متحرک (' + U.fa(m.breadth) + '٪ مثبت) خوانده شد.');
       if (m.breadth >= 70 && m.part >= 0.1) score += 1;
       else if (m.breadth <= 30 && m.part >= 0.1) score -= 1;

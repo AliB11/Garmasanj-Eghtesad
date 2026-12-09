@@ -5,7 +5,7 @@
    یک فایلِ ۴۰۴ (مثلاً history.json در نسخه‌ی تازه) کلِ کشِ آفلاین را می‌سوزاند
    و کاربرِ بی‌شبکه صفحه‌ی خالی می‌گرفت. حالا هر فایل جدا کش می‌شود و
    شکستِ یکی، بقیه را از بین نمی‌برد. */
-var CACHE = 'garmasanj-shell-v20';
+var CACHE = 'garmasanj-shell-v21';
 var SHELL = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ var SHELL = [
   './assets/js/charts.js',
   './assets/js/ui.js',
   './assets/js/features.js',
+  './assets/js/pocket.js',
   './assets/js/app.js'
 ];
 
@@ -62,7 +63,10 @@ self.addEventListener('fetch', function (e) {
           caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
         }
         return res;
-      }).catch(function () { return caches.match(e.request); })
+      }).catch(function () {
+        // آفلاین: آخرین نسخه‌ی کش‌شده؛ اگر نبود، خطای شبکه‌ی معتبر (نه undefined)
+        return caches.match(e.request).then(function (hit) { return hit || Response.error(); });
+      })
     );
     return;
   }
@@ -74,9 +78,13 @@ self.addEventListener('fetch', function (e) {
       }
       return res;
     }).catch(function () {
-      // آفلاین: پوسته از کش؛ اگر خودِ صفحه هم نبود، ایندکس را بده (مثل اپ تک‌صفحه‌ای)
+      // آفلاین: پوسته از کش؛ برای ناوبری، ایندکس؛ وگرنه خطای شبکه‌ی معتبر
       return caches.match(e.request).then(function (hit) {
-        return hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : hit);
+        if (hit) return hit;
+        if (e.request.mode === 'navigate') {
+          return caches.match('./index.html').then(function (ix) { return ix || Response.error(); });
+        }
+        return Response.error();
       });
     })
   );

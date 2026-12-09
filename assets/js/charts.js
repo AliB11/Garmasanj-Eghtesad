@@ -128,18 +128,26 @@
     var start = Math.max.apply(null, list.map(function (s) { return s.pts[0].t; }));
     var end = Math.max.apply(null, list.map(function (s) { return s.pts[s.pts.length - 1].t; }));
     if (end <= start) end = start + 1;
-    var lo = Infinity, hi = -Infinity;
     list.forEach(function (s) {
       var base = null;
       s.norm = [];
       s.pts.forEach(function (x) {
         if (x.t < start - 12 * 3600000) return;
         if (base == null) base = x.p;
-        var v = x.p / base * 100;
-        s.norm.push({ t: Math.max(x.t, start), v: v });
-        if (v < lo) lo = v; if (v > hi) hi = v;
+        s.norm.push({ t: Math.max(x.t, start), v: x.p / base * 100 });
       });
-      s.last = s.norm.length ? s.norm[s.norm.length - 1].v : null;
+    });
+    /* یک سری ممکن است در این بازه هیچ نقطه‌ی مشترکی نداشته باشد (مثلاً داراییِ
+       قدیمی که تاریخچه‌اش قبل از شروع سریِ دیگر تمام شده). پیش‌تر همین حالت
+       با خواندن last روی آرایه‌ی خالی، کلِ مودال را می‌شکست. حالا فقط سری‌های
+       دارای حداقل دو نقطه‌ی نرمال‌شده می‌مانند و اگر کمتر از دو سری بماند،
+       پیام صادقانه‌ی «هم‌پوشانی کافی نیست» برمی‌گردد. */
+    list = list.filter(function (s) { return s.norm.length >= 2; });
+    if (list.length < 2) return '<div class="lc-empty">' + U.esc(opts.emptyText || 'این دو دارایی در این بازه نقطه‌ی زمانیِ مشترک کافی ندارند؛ بازه‌ی کوتاه‌تر را امتحان کن') + '</div>';
+    var lo = Infinity, hi = -Infinity;
+    list.forEach(function (s) {
+      s.norm.forEach(function (x) { if (x.v < lo) lo = x.v; if (x.v > hi) hi = x.v; });
+      s.last = s.norm[s.norm.length - 1].v;
     });
     if (!isFinite(lo) || !isFinite(hi)) return '<div class="lc-empty">داده‌ی هم‌پوشان کافی نیست</div>';
     if (hi - lo < 0.4) { hi += 0.2; lo -= 0.2; }

@@ -931,6 +931,7 @@ function flowSeries(prev, ts, netToman) {
     }
   }
   const last = out[out.length - 1];
+  if (last && ts < last[0]) return out; // زمانِ عقب‌گرد: نقطه‌ی قدیمی‌تر جای تازه را نمی‌گیرد
   if (!last) out.push([ts, Math.round(netToman)]);
   else if (ts - last[0] >= 5 * 60000) out.push([ts, Math.round(netToman)]);  // کمتر از ۵ دقیقه ادغام
   else out[out.length - 1] = [ts, Math.round(netToman)];
@@ -1031,7 +1032,11 @@ async function main() {
     const url = 'https://api.navasan.tech/latest/?api_key=' + encodeURIComponent(NAVASAN_KEY);
     try { const r = await getJSON(url, { timeout: 15000 }); nv = r.j; log('navasan', true, 'مسیر کلیددارِ سرور', r.ms); }
     catch (e) { log('navasan', false, String((e && e.message) || e).slice(0, 60)); }
-  } else log('navasan', false, 'بدون کلید — مسیر خاموش');
+  } else {
+    /* «خاموش» با «خراب» یکی نیست: نبودِ کلید یک انتخابِ اختیاری است، نه شکستِ
+       مسیر؛ برای همین ok=null (در انتظار/غیرفعال) ثبت می‌شود نه false. */
+    SRC.navasan = { ok: null, ms: null, note: 'بدون کلید — مسیر اختیاری خاموش است' };
+  }
 
   /* ---- لنگرِ تطبیقی: آخرین انتشار معتبر روی دیسک ----
      اگر سطح قیمت‌ها جابه‌جا شده باشد، پنجره‌ی استاتیک دیگر صادق نیست؛

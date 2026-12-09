@@ -259,7 +259,11 @@
   }
 
   function cardHTML(a) {
-    return '<article class="qcard skel" data-sym="' + a.sym + '" data-cat="' + a.cat + '" tabindex="0" role="button" aria-label="' + U.esc(a.fa) + '">' +
+    /* دکمه‌ی شفافِ «بازکردن جزئیات» روی کل کارت: هم کلیکِ ماوس و هم Enter/Space
+       کیبورد را پوشش می‌دهد، بدونِ این‌که یک button داخلِ عنصرِ role=button
+       تو‌در‌تو شود (الگوی نامعتبرِ ARIA). دکمه‌ی سنجاق بالای همین لایه می‌نشیند. */
+    return '<article class="qcard skel" data-sym="' + a.sym + '" data-cat="' + a.cat + '">' +
+      '<button class="qc-open" type="button" aria-label="جزئیات ' + U.esc(a.fa) + '"></button>' +
       '<div class="qc-top"><span class="qc-ic"><svg class="ic s22"><use href="#' + a.icon + '"/></svg></span>' +
       '<span class="qc-names"><b>' + U.esc(a.fa) + '</b><small data-f="sub">' + U.esc(a.sub || catFa(a.cat)) + '</small></span>' +
       '<span class="qc-badge" data-f="badge"></span>' +
@@ -375,13 +379,6 @@
       if (pin) { e.preventDefault(); e.stopPropagation(); togglePin(pin.dataset.pin); return; }
       var card = e.target.closest('.qcard');
       if (card && card.dataset.sym) openAssetModal(card.dataset.sym);
-    });
-    grid.addEventListener('keydown', function (e) {
-      if (e.target.closest('.qc-pin')) return;
-      if (e.key === 'Enter' || e.key === ' ') {
-        var card = e.target.closest('.qcard');
-        if (card && card.dataset.sym) { e.preventDefault(); openAssetModal(card.dataset.sym); }
-      }
     });
     U.$$('.cat-tab').forEach(function (btn) {
       btn.setAttribute('aria-selected', btn.classList.contains('on') ? 'true' : 'false');
@@ -1609,6 +1606,10 @@
       o.observe(el);
     });
   }
+
+  /* سنجاق‌های ذخیره‌شده باید پیش از اولین buildTicker خوانده شوند؛ وگرنه تیکر
+     تا اولین togglePin، ترتیبِ پیش‌فرض را نشان می‌دهد و سنجاقِ کاربر دیده نمی‌شود. */
+  pinsLoad();
 
   GS.ui = {
     toast: toast,

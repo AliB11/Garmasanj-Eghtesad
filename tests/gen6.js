@@ -249,6 +249,29 @@ seeded.push({ day: twoDaysAgo, score: 0.2, action: 'حفظ ترکیب', tone: 'm
     b2.window.close();
   }
 
+  /* ---- رگرسیون: حکمِ بدونِ هیچ داده‌ی متحرک نباید از پهنای پیش‌فرض امتیاز بسازد ---- */
+  {
+    const dom = new JSDOM(read('index.html'), { url: 'http://localhost/index.html', pretendToBeVisual: true, runScripts: 'dangerously' });
+    const w = dom.window;
+    w.addEventListener('error', () => {});
+    w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+    w.fetch = () => Promise.reject(new Error('offline'));
+    for (const s of ['config.js', 'utils.js', 'data.js', 'features.js']) {
+      const el = w.document.createElement('script');
+      el.textContent = read('assets/js/' + s);
+      w.document.body.appendChild(el);
+    }
+    const v = w.GS.features.verdict();
+    t('no-data verdict: no phantom breadth score or claim', () => {
+      assert.strictEqual(v.score, 0, 'score=' + v.score);
+      assert.ok(!v.reasons.some((r) => r.includes('نیمی از متحرک‌ها')), v.reasons.join(' | '));
+      assert.ok(v.reasons.some((r) => r.includes('هیچ داراییِ متحرکی')), v.reasons.join(' | '));
+      assert.ok(v.reasons.some((r) => r.includes('پهنا')), 'the absence is stated honestly');
+      assert.ok(v.conf <= 45, 'conf=' + v.conf);
+    });
+    w.close();
+  }
+
   t('صفر خطای پنجره در کلِ سناریو', () => assert.strictEqual(errs.join('; '), ''));
 
   console.log('gen6: ' + n + ' checks, ' + failed + ' failed');

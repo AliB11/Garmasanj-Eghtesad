@@ -1,0 +1,16 @@
+{
+  "name": "garmasanj-eghtesad",
+  "version": "11.0.0",
+  "private": true,
+  "description": "گرماسنج — ترمینال زنده‌ی بازارهای ایران. زمانِ اجرا هیچ وابستگی ندارد؛ jsdom فقط برای تست‌های مرورگری است.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "bash tests/run.sh",
+    "test:publish": "node tests/publish.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

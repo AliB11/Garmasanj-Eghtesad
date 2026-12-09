@@ -128,6 +128,11 @@ function boot(fetchFn, opts) {
     GS.data._irDelay(20); GS.data._mirrorStagger(5);
     await GS.data.tickFast();
     ok('4a winner remembered', window.localStorage.getItem('garmasanj_tgju_mirror_v1') === JSON.stringify('https://call2.tgju.org'), window.localStorage.getItem('garmasanj_tgju_mirror_v1'));
+    /* tickFast با اولین پاسخ برمی‌گردد؛ درخواست‌های عقب‌افتاده‌ی همان دور
+       (آینه‌های بعدی و پراکسی‌ها) ممکن است کمی بعد لاگ شوند. قبل از صفرکردنِ
+       لیست، به آن‌ها فرصت می‌دهیم تا «اولین URL دورِ بعد» با بقایای دورِ قبل
+       اشتباه گرفته نشود. */
+    await wait(300);
     urls.length = 0;
     await GS.data.tickFast();
     const firstTgju = urls.find((u) => u.includes('tgju.org'));
@@ -232,11 +237,13 @@ function boot(fetchFn, opts) {
     ok('7m sim rows stay ranked after re-render', vals.every((v, i) => i === 0 || vals[i - 1] >= v), vals.map((v) => Math.round(v / 1e6)).join(','));
 
     // ۷ه) مودال: بازگشت فوکوس به بازکننده
-    const card = d.querySelector('.qcard[data-sym="EUR"]');
-    card.focus(); card.click();
+    // کارتِ دارایی حالا یک دکمه‌ی شفافِ داخلیِ qc-open دارد (ARIA معتبر)؛
+    // فوکوسِ کیبورد و بازکننده‌ی واقعی همان دکمه است.
+    const opener = d.querySelector('.qcard[data-sym="EUR"] .qc-open');
+    opener.focus(); opener.click();
     ok('7n modal opens from card', d.querySelector('#assetModal').classList.contains('show'));
     GS.ui.closeModal('#assetModal');
-    ok('7o focus restored to opener', d.activeElement === card);
+    ok('7o focus restored to opener', d.activeElement === opener);
 
     // ۷و) خلاصه‌ی اشتراک
     window.navigator.clipboard = { writeText: (t) => { window.__copied = t; return Promise.resolve(); } };
